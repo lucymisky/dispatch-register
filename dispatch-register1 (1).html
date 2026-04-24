@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission DISpatch — Workstream Register</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2740;
+    --blue: #4372B9;
+    --sky: #64BEE6;
+    --sky-light: #EBF5FF;
+    --red: #C0392B;
+    --red-light: #FDECEA;
+    --amber: #D4820A;
+    --amber-light: #FFF8E1;
+    --green: #2E7D32;
+    --green-light: #E8F5E9;
+    --gold: #B8860B;
+    --gold-light: #FFF9C4;
+    --grey: #F4F6F9;
+    --border: #E2E8F0;
+    --text: #1a2740;
+    --muted: #64748B;
+    --white: #ffffff;
+    --cat-sis: #DBEAFE;
+    --cat-partner: #FEF3C7;
+    --cat-support: #F3E8FF;
+    --cat-housing: #DCFCE7;
+    --cat-hr: #E0F2FE;
+    --cat-finance: #FEF9C3;
+    --cat-lrp: #FFE4E6;
+    --cat-study: #E0E7FF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F0F4F9;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--navy);
+    padding: 32px 48px 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--sky);
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .dis-mark {
+    width: 40px;
+    height: 40px;
+    background: var(--sky);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: -0.3px;
+  }
+
+  h1 span {
+    color: var(--sky);
+  }
+
+  .header-meta {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    font-family: 'DM Mono', monospace;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 48px;
+  }
+
+  .stats-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .stat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .stat strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .stat-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+  }
+
+  /* ── Legend pills ── */
+  .legend {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── Main content ── */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+  }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--sky-light);
+  }
+
+  .filter-btn.active {
+    background: var(--blue);
+    color: var(--white);
+    border-color: var(--blue);
+  }
+
+  /* ── Table ── */
+  .register {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .register-inner {
+    min-width: 1000px;
+  }
+
+  .table-header {
+    display: grid;
+    grid-template-columns: 40px 250px 145px 105px 115px 220px 140px 44px;
+    gap: 0;
+    background: var(--navy);
+    padding: 0;
+  }
+
+  .th {
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .th:last-child { border-right: none; }
+
+  /* ── Row ── */
+  .row-wrapper {
+    border-bottom: 1px solid var(--border);
+    transition: opacity 0.2s;
+  }
+
+  .row-wrapper.hidden {
+    display: none;
+  }
+
+  .row-wrapper:last-child {
+    border-bottom: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 40px 250px 145px 105px 115px 220px 140px 44px;
+    gap: 0;
+    cursor: pointer;
+    transition: background 0.12s;
+    position: relative;
+  }
+
+  .row:hover {
+    background: #F8FAFF;
+  }
+
+  .row.open {
+    background: var(--sky-light);
+  }
+
+
+
+  .td {
+    padding: 14px 16px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--border);
+    min-height: 56px;
+  }
+
+  .td:last-child { border-right: none; }
+
+  .td-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    justify-content: center;
+  }
+
+  .td-name {
+    font-weight: 500;
+    color: var(--navy);
+    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .td-name .name-text {
+    line-height: 1.35;
+  }
+
+  .progress-badge {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--green-light);
+    padding: 2px 7px;
+    border-radius: 10px;
+    letter-spacing: 0.3px;
+  }
+
+  .td-cat {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 14px 12px;
+  }
+
+  .cat-pill {
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* Category colours */
+  .cat-sis { background: var(--cat-sis); color: #1D4ED8; }
+  .cat-partner { background: var(--cat-partner); color: #92400E; }
+  .cat-support { background: var(--cat-support); color: #6B21A8; }
+  .cat-housing { background: var(--cat-housing); color: #15803D; }
+  .cat-hr { background: var(--cat-hr); color: #0369A1; }
+  .cat-finance { background: var(--cat-finance); color: #854D0E; }
+  .cat-lrp { background: var(--cat-lrp); color: #9F1239; }
+  .cat-study { background: var(--cat-study); color: #3730A3; }
+
+  /* Criticality / Complexity pills */
+  .pill {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  .pill-high { background: var(--red-light); color: var(--red); }
+  .pill-medium { background: var(--amber-light); color: var(--amber); }
+  .pill-low { background: var(--green-light); color: var(--green); }
+  .pill-moderate { background: var(--amber-light); color: var(--amber); }
+  .pill-complex { background: var(--red-light); color: var(--red); }
+  .pill-simple { background: var(--green-light); color: var(--green); }
+
+  .sis-flag {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--gold-light);
+    padding: 4px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .chevron {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--sky-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .chevron svg {
+    width: 10px;
+    height: 10px;
+    stroke: var(--blue);
+    transition: transform 0.2s;
+  }
+
+  .row.open .chevron {
+    background: var(--blue);
+  }
+
+  .row.open .chevron svg {
+    stroke: white;
+    transform: rotate(180deg);
+  }
+
+  /* ── Expanded detail ── */
+  .detail {
+    display: none;
+    background: #F8FAFF;
+    border-top: 1px solid var(--border);
+    padding: 24px 28px;
+    gap: 24px;
+  }
+
+  .detail.open {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    animation: slideDown 0.2s ease;
+    grid-column: 1 / -1;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .detail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .detail-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .detail-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .detail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue);
+    text-decoration: none;
+    margin-top: 4px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--blue);
+    border-radius: 6px;
+    transition: all 0.15s;
+    width: fit-content;
+  }
+
+  .detail-link:hover {
+    background: var(--blue);
+    color: white;
+  }
+
+  .detail-link.placeholder {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Timeline bar */
+  .timeline-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .timeline-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--blue);
+  }
+
+  .timeline-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+  }
+
+  /* ── Footer ── */
+  .page-footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-title">
+      <div class="dis-mark">DIS</div>
+      <div>
+        <h1>Mission <span>DISpatch</span> — Workstream Register</h1>
+        <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:3px;">FileMaker Retirement Programme · April 2026 · Working document</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      FM retirement target<br>
+      <strong style="color:var(--sky);font-size:15px;">Sept 30, 2027</strong>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat">
+      <div class="stat-dot" style="background:var(--red)"></div>
+      <span><strong id="count-high">0</strong> High criticality</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-dot" style="background:var(--amber)"></div>
+      <span><strong id="count-med">0</strong> Medium criticality</span>
+    </div>
+
+
+    <div class="legend">
+
+
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All workstreams</button>
+    <button class="filter-btn" data-filter="HIGH">High criticality</button>
+    <button class="filter-btn" data-filter="MEDIUM">Medium criticality</button>
+    <button class="filter-btn" data-filter="sis">High FM Risk at SIS Launch</button>
+    <button class="filter-btn" data-filter="motion">Already in progress</button>
+    <button class="filter-btn" data-filter="SIS & Student Data">SIS & Student Data</button>
+    <button class="filter-btn" data-filter="Partner Relations">Partner Relations</button>
+    <button class="filter-btn" data-filter="Student Support">Student Support</button>
+    <button class="filter-btn" data-filter="Finance & Billing">Finance & Billing</button>
+  </div>
+
+  <div class="register">
+  <div class="register-inner">
+    <div class="table-header">
+      <div class="th">#</div>
+      <div class="th">Workstream</div>
+      <div class="th">Category</div>
+      <div class="th">Criticality</div>
+      <div class="th">Complexity</div>
+      <div class="th">Key Personnel</div>
+      <div class="th">FM Risk at SIS Launch</div>
+      <div class="th" style="border-right:none"></div>
+    </div>
+
+    <div id="rows-container"></div>
+  </div>
+  </div>
+</div>
+
+<div class="page-footer">Mission DISpatch · Business Technology · DIS · Confidential</div>
+
+<script>
+const catClass = {
+  "SIS & Student Data": "cat-sis",
+  "Partner Relations": "cat-partner",
+  "Student Support": "cat-support",
+  "Housing": "cat-housing",
+  "HR & Employee Data": "cat-hr",
+  "Finance & Billing": "cat-finance",
+  "LRP": "cat-lrp",
+  "Study Tours": "cat-study",
+};
+
+const workstreams = [
+  {
+    num: 1, name: "SIS Implementation — Academics", cat: "SIS & Student Data",
+    crit: "HIGH", comp: "COMPLEX", personnel: "Academics, EMA, ITD",
+    sis: true, motion: false,
+    description: "All core academic processes — student course registration, course creation, add/drop, waitlist, classroom management, faculty-course connection, Canvas sync, grades and transcripts — are expected to move to Student First.",
+    timeline: "Go-live target Q1 2027. Many downstream dependencies across all other workstreams.",
+    resources: "Anne (SIS PM), Maria (maternity cover), Doctums/Salesforce implementation team, ITD for integrations.",
+    notes: "This is the central dependency for FM retirement. All other workstreams sequence around this.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="0" y="14" width="157" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="0" y="14" width="126" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="0" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Jan'26</text><text x="126" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q1'27</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 2, name: "Business Rules / Institution Logic", cat: "SIS & Student Data",
+    crit: "HIGH", comp: "COMPLEX", personnel: "Partner Engagement, EMA, Finance, ITD",
+    sis: true, motion: false,
+    description: "Institution-specific rules currently live in FileMaker and control what students see in registration. Academic and billing rules must be in place before SIS go-live. A commercial Business Rules Engine (BRE) has been considered but is deferred — we are exploring Student First native capabilities first.",
+    timeline: "Rules simplification underway (housing done, academic and billing in progress). Architecture decision Q3 2026.",
+    resources: "Andreas (ITD) for technical exploration. Lucy for rules simplification. Martin/SC to facilitate partner conversations on which rules and processes are still required.",
+    notes: "Path A: centralised BRE. Path B: rules in each system. Currently exploring Path B — risk is governance and consistency across systems.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="31" y="14" width="95" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="31" y="14" width="63" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="31" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q2'26</text><text x="94" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q4'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 3, name: "SF Implementation — Billing", cat: "Finance & Billing",
+    crit: "HIGH", comp: "COMPLEX", personnel: "Finance, ITD",
+    sis: true, motion: false,
+    description: "FileMaker currently acts as the billing engine — combining enrolled student data with institutional billing rules to generate invoice lines for Business Central. When FM retires, this function must move to Student First.",
+    timeline: "Optimal implementation window: July–October 2026 (between billing cycles). Run parallel in November. Live at SIS go-live.",
+    resources: "Rasmus/Finance team for billing configuration and testing. SIS/Doctums team. Andreas for FM-to-BC data flow replication.",
+    notes: "Payment gateway decision (Stripe vs. Paymentus) is time-sensitive — SIS team needs this decision to build the integration.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="63" y="14" width="42" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="63" y="14" width="31" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q3'26</text><text x="94" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q4'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 4, name: "Pre-departure Forms", cat: "SIS & Student Data",
+    crit: "HIGH", comp: "COMPLEX", personnel: "EMA, ITD",
+    sis: true, motion: false,
+    description: "28 items currently collected in Online Registration. No confirmed platform for replacing these. Includes student agreement, personal information, emergency contacts, wellbeing and accessibility planning, passport, legal residence documents, and more. Most other forms are simpler; the health/wellbeing form is the most complex due to data sensitivity and downstream workflows.",
+    timeline: "Platform decision needed Q2 2026. Implementation Q3–Q4 2026. Cannot launch before forms platform is decided.",
+    resources: "Lucy, Andreas, Nora (Element451), Korbin (Student Portal). Platform options: Element451, Student First (form builder in development), or another tool.",
+    notes: "SF form builder not yet ready. Element451 has export restriction gap for sensitive data. No confirmed platform — this is a blocking decision.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="31" y="14" width="95" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="31" y="14" width="63" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="31" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q2'26</text><text x="94" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q4'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 5, name: "Student Portal / Checklist", cat: "SIS & Student Data",
+    crit: "HIGH", comp: "COMPLEX", personnel: "EMA, ITD",
+    sis: true, motion: false,
+    description: "A post-admit checklist for students to complete pre-departure tasks. Andreas is building version 1 with all permutations configured manually. Staff admin view for progress auditing is unresolved. Authenticated links between form submissions and student records are unresolved.",
+    timeline: "Version 1 build in progress. Timeline depends on Andreas capacity alongside other critical path items.",
+    resources: "Korbin (Student Portal lead), Andreas (custom build), Nora (Element451 assessment).",
+    notes: "Risk: recreates the Online Registration bottleneck — every change requires developer involvement. Long-term governance model unclear.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="31" y="14" width="63" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="31" y="14" width="32" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="31" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q2'26</text><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q3'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 6, name: "Staff Data Visibility / FM Overview", cat: "SIS & Student Data",
+    crit: "HIGH", comp: "COMPLEX", personnel: "All departments",
+    sis: true, motion: false,
+    description: "FileMaker currently acts as a universal staff lookup tool — used by facilities, study tours, NAO, care team, housing, and others to find student and employee information across departments. When FM retires, there is no named replacement for this cross-departmental data visibility function.",
+    timeline: "Must be resolved before FM retirement. No current owner or solution identified.",
+    resources: "Andreas, Lucy, and representatives from all departments who rely on FM for data lookup.",
+    notes: "This is one of the most underappreciated risks in the programme. The FM overview is not a single feature — it is the default answer to 'where do I look up X?' for many staff.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="63" y="14" width="94" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="63" y="14" width="63" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q3'26</text><text x="126" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q1'27</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 7, name: "Partner CRM", cat: "Partner Relations",
+    crit: "HIGH", comp: "MODERATE", personnel: "Partner Engagement",
+    sis: true, motion: false,
+    description: "A dedicated Partner CRM is needed not just for relationship management but as the new master home for all partner contact data. Without it, other platforms (Student First, StarRez, Element451) have no authoritative source for the contact roles they depend on. HubSpot or similar is the likely direction.",
+    timeline: "Contact data cleanup Q3–Q4 2026 (prerequisite). CRM vendor selection and implementation Q4 2026–Q2 2027. Relationship management features post-SIS stability.",
+    resources: "Brad/PET team (central to vendor evaluation). Lucy/BTE for coordination. Andreas for integration design. Budget for CRM licence from Q4 2026.",
+    notes: "CRM is more urgent than previously framed — it's the master contacts home, not just a relationship management tool.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="63" y="14" width="126" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="63" y="14" width="94" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q3'26</text><text x="157" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q2'27</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 8, name: "Partner Contact Roles, Mapping & Communications", cat: "Partner Relations",
+    crit: "HIGH", comp: "MODERATE", personnel: "Partner Engagement",
+    sis: true, motion: false,
+    description: "Review of all contact roles and partner communications currently managed in FM. Contacts need to be mapped to their function across systems (transcript contact → Student First, housing contact → StarRez, HIA contact → Element451). Partner CC'ing on automatic student communications also needs to be reviewed and reconfigured in new systems.",
+    timeline: "Contact mapping must begin Q3 2026 before any migration can proceed. CC'ing review: Q2–Q3 2026.",
+    resources: "Brad/PET team and Jamie/IR team for contact ownership. Martin/SC to facilitate partner conversation on which communications are still required.",
+    notes: "Language agreed with Brad: 'contact roles and mapping' not 'data cleanup'. Data isn't dirty — it needs to be categorised for future systems.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="63" y="14" width="63" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="63" y="14" width="31" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q3'26</text><text x="94" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q4'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 9, name: "IEW Event Management", cat: "Partner Relations",
+    crit: "MEDIUM", comp: "MODERATE", personnel: "Events, Partner Engagement",
+    sis: true, motion: false,
+    description: "IEW session creation in FM auto-populates from the course module. When course data moves to Student First, this link breaks. Path A: sessions as courses in SF with a dedicated IEW term. Path B: dedicated event management system fed by SF course data.",
+    timeline: "Solution must be in place before SIS go-live. Valerie (Events Dept) starting May 1st — needs urgent briefing.",
+    resources: "Valerie (Events Dept) to lead evaluation. Jamie/IR for requirements. Anne/SIS to confirm Path A feasibility. Andreas for integration if Path B.",
+    notes: "Fall 2027 IEW registration opens February 2027 — this is the hard deadline. Not on the Events Department year-one list yet.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="42" y="14" width="84" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="42" y="14" width="52" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="42" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">M4</text><text x="94" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q4'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 10, name: "LRP — CPR Emails & Operational Tools", cat: "LRP",
+    crit: "HIGH", comp: "MODERATE", personnel: "Student Life, MarCom, ITD",
+    sis: true, motion: false,
+    description: "8 personalised CPR document packages sent per student based on visa type, passport, and housing. Currently sent via FM email templates with legal attachments. SIRI Visa Days bus allocation and CPR timeslot tools also live in FM — these depend on a class schedule export that must come from Student First once FM is retired.",
+    timeline: "Forms platform decision (Q2 2026) unlocks document collection and CPR email redesign. Operational tools connected to SIS class schedule export Q3 2026.",
+    resources: "Anu (LRP Coordinator — maternity cover). Andreas/ITD for model assessment. Ben/StarRez for proof of address. Alyssa/NAO for document collection.",
+    notes: "Sustainability risk: Anu's Excel model requires proficiency not standard to the role. ITD review of model automation options needed.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="31" y="14" width="126" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="31" y="14" width="95" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="31" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q2'26</text><text x="126" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q1'27</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 11, name: "Case Management System", cat: "Student Support",
+    crit: "HIGH", comp: "MODERATE", personnel: "Health & Safety, Student Life, ITD",
+    sis: true, motion: false,
+    description: "This is a platform selection, not a migration. The current system has known limitations and nobody is attached to it. Used across Care Team, Housing, Health & Safety, and Academic Support. Two strategic questions still open: should local resident cases be included in scope? Is August 2026 realistic for vendor shortlist?",
+    timeline: "Requirements Q2–Q3 2026. Vendor decision August/September 2026. Implementation Q4 2026–Q1 2027.",
+    resources: "Stacey and Selena (business leads, evaluation underway). Lucy/BTE for coordination. Gartner consultation in progress. Budget for new vendor licence.",
+    notes: "Local residents scope question must be resolved before requirements are finalised. This is an ET decision.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="31" y="14" width="126" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="31" y="14" width="95" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="31" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q2'26</text><text x="126" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q1'27</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 12, name: "StarRez Housing Application", cat: "Housing",
+    crit: "HIGH", comp: "MODERATE", personnel: "Student Life, MarCom, ITD",
+    sis: false, motion: true,
+    description: "Student housing application migrating from Online Registration to StarRez. Homestay application already live. Full housing application in testing with Erika and CAs. Go-live target July 2026.",
+    timeline: "In testing now. Go-live July 2026. Integrations (Element451, StarRez) not yet included in current testing phase.",
+    resources: "Christina (Housing/StarRez lead), Andreas, Erika, CAs for testing.",
+    notes: "Already in progress. One of the more advanced workstreams. Visa group data syncing to StarRez is still a gap — Ben is recreating manually.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="0" y="14" width="73" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="0" y="14" width="63" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="0" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Jan'26</text><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q3'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 13, name: "Student Communications Review", cat: "Partner Relations",
+    crit: "HIGH", comp: "MODERATE", personnel: "MarCom, Student Life, EMA",
+    sis: true, motion: false,
+    description: "Review of all student communications currently generated from FM templates. Each communication needs a confirmed home in a new system. Students currently receive fragmented emails from multiple platforms — consolidation is a goal but depends on platform decisions.",
+    timeline: "Review Q2–Q3 2026. Reconfiguration as each platform is confirmed.",
+    resources: "Lucy, Katie, MarCom and EMA teams.",
+    notes: "Email deliverability is a related issue — emails sent from multiple domains (disabroad.org, dis.dk, dis.home.se). Cross-platform problem already raised with Katie.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="31" y="14" width="63" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="31" y="14" width="32" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="31" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q2'26</text><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q3'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 14, name: "Enrollment Reporting Dashboard", cat: "Partner Relations",
+    crit: "MEDIUM", comp: "MODERATE", personnel: "EMA, Partner Engagement, ITD",
+    sis: false, motion: false,
+    description: "The Power BI enrollment reporting dashboard broke approximately 18 months ago. This capability needs to be rebuilt alongside the migration work. IR and Enrollment Management teams need to be able to report on historical enrollment data.",
+    timeline: "Rebuild alongside SIS implementation. Historical data access must be maintained through migration.",
+    resources: "Brad/PET team, EMA team, Andreas/ITD for Power BI rebuild.",
+    notes: "This is a connected need that ET should resource alongside the migration work — flagged by Brad in Round 2 meeting.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="63" y="14" width="126" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="63" y="14" width="94" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q3'26</text><text x="157" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q2'27</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 15, name: "Emply to Entra ID Integration", cat: "HR & Employee Data",
+    crit: "MEDIUM", comp: "MODERATE", personnel: "HR, ITD",
+    sis: false, motion: true,
+    description: "Employee data currently flows from Emply into FileMaker, which distributes it to downstream processes. The Emply to Entra ID integration resolves system provisioning (new staff getting access to systems) and the NOX card/facilities dependency on FM. 600 individual access permission configurations have been identified.",
+    timeline: "Already in progress. Integration being built by Veronica and Andreas.",
+    resources: "Veronica, Andreas. Stepan meeting re: 600 access configurations.",
+    notes: "One of the most advanced workstreams. Resolves several FM dependencies at once. Passport data migration to Emply is a related outstanding item.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="0" y="14" width="94" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="0" y="14" width="63" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="0" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Jan'26</text><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q3'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 16, name: "New Payment Gateway", cat: "Finance & Billing",
+    crit: "MEDIUM", comp: "LOW", personnel: "Finance",
+    sis: true, motion: false,
+    description: "PayPal as a payment gateway is deprecated. A new gateway must be selected and integrated before SIS go-live. Stripe and Paymentus are the two candidates under consideration.",
+    timeline: "Decision needed as soon as possible — SIS team needs the answer to build the integration in time.",
+    resources: "Rasmus/Finance to lead vendor decision. SIS team for integration build.",
+    notes: "Finance should ideally be able to make this decision independently. May need vendor evaluation support from BTE.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="0" y="14" width="94" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="0" y="14" width="63" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="0" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Jan'26</text><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q3'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 17, name: "Emergency Management — Regroup", cat: "Student Support",
+    crit: "MEDIUM", comp: "MODERATE", personnel: "Health & Safety, ITD",
+    sis: false, motion: true,
+    description: "Emergency management platform (Regroup) has been selected and is now live for Summer 1. This replaces the FM emergency management module.",
+    timeline: "Live now. Summer 1 2026.",
+    resources: "Selena, ITD.",
+    notes: "Complete. Included for completeness as a resolved FM dependency.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="0" y="14" width="52" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="0" y="14" width="52" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="0" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Jan'26</text><text x="52" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">M5</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+  {
+    num: 18, name: "Study Tours Data Access", cat: "Study Tours",
+    crit: "MEDIUM", comp: "LOW", personnel: "Study Tours",
+    sis: true, motion: false,
+    description: "Study Tours relies on FM for student and employee data access, but planning work happens in the Study Tour Bible (Excel). The team can operate without FM if reliable data exports are confirmed from Student First. 'Tours as classes' in SF is the preferred approach but not yet confirmed in scope.",
+    timeline: "Confirm SF student data export format Q2 2026. Tours as classes feasibility Q2–Q3 2026.",
+    resources: "Anne/SIS team for tours as classes confirmation. HR/Emply for employee data access. Finance for per diem and salary export replacement.",
+    notes: "Tour enrollment visibility is needed by Health & Safety, Care Team, and Visa team — interim solution may be needed.",
+    svgTimeline: `<svg width="220" height="36" viewBox="0 0 220 36" style="display:block;margin-top:10px"><rect x="0" y="14" width="220" height="8" rx="3" fill="#E2E8F0"/><rect x="31" y="14" width="63" height="8" rx="3" fill="#A8D4ED" opacity="0.5"/><rect x="31" y="14" width="32" height="8" rx="3" fill="#4372B9"/><line x1="210" y1="4" x2="210" y2="34" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/><text x="31" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace">Q2'26</text><text x="63" y="10" font-size="8" fill="#64748B" font-family="DM Mono,monospace" text-anchor="end">Q3'26</text><text x="212" y="35" font-size="7.5" fill="#C0392B" font-family="DM Mono,monospace">Sept'27</text></svg>`,
+    link: null
+  },
+];
+
+// Render rows
+const container = document.getElementById('rows-container');
+let highCount = 0, medCount = 0, sisCount = 0, motionCount = 0;
+
+workstreams.forEach(ws => {
+  if (ws.crit === 'HIGH') highCount++;
+  if (ws.crit === 'MEDIUM') medCount++;
+  if (ws.sis) sisCount++;
+  if (ws.motion) motionCount++;
+
+  const pillClass = (v) => {
+    const map = { HIGH:'high', MEDIUM:'medium', LOW:'low', MODERATE:'moderate', COMPLEX:'complex', SIMPLE:'simple' };
+    return 'pill pill-' + (map[v] || v.toLowerCase());
+  };
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'row-wrapper';
+  wrapper.dataset.crit = ws.crit;
+  wrapper.dataset.sis = ws.sis ? 'yes' : 'no';
+  wrapper.dataset.motion = ws.motion ? 'yes' : 'no';
+  wrapper.dataset.cat = ws.cat;
+
+  const row = document.createElement('div');
+  row.className = 'row';
+
+  row.innerHTML = `
+    <div class="td td-num">${ws.num}</div>
+    <div class="td td-name">
+      <span class="name-text">${ws.name}</span>
+      ${ws.motion ? '<span class="progress-badge">In progress</span>' : ''}
+    </div>
+    <div class="td td-cat"><span class="cat-pill ${catClass[ws.cat] || ''}">${ws.cat}</span></div>
+    <div class="td"><span class="${pillClass(ws.crit)}">${ws.crit}</span></div>
+    <div class="td"><span class="${pillClass(ws.comp)}">${ws.comp}</span></div>
+    <div class="td" style="font-size:12px;color:var(--muted)">${ws.personnel}</div>
+    <div class="td" style="justify-content:flex-start">
+      ${ws.sis ? '<span class="sis-flag" title="Once SIS goes live, this FM process is likely to be significantly affected. Keeping it running would require unplanned development resource.">⚠ High FM Risk</span>' : ''}
+    </div>
+    <div class="td" style="justify-content:center;border-right:none">
+      <div class="chevron">
+        <svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="2,3.5 5,6.5 8,3.5"/>
+        </svg>
+      </div>
+    </div>
+  `;
+
+  const detail = document.createElement('div');
+  detail.className = 'detail';
+  detail.innerHTML = `
+    <div class="detail-section">
+      <div class="detail-label">What it is</div>
+      <div class="detail-text">${ws.description}</div>
+      <div class="detail-label" style="margin-top:14px">Timeline</div>
+      <div class="detail-text">${ws.timeline}</div>
+      ${ws.svgTimeline || ''}
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Key personnel</div>
+      <div class="detail-text" style="margin-bottom:14px">${ws.personnel}</div>
+      <div class="detail-label">Estimated resources</div>
+      <div class="detail-text">${ws.resources}</div>
+      ${ws.link ? `<a href="${ws.link}" class="detail-link" target="_blank">↗ Full document</a>` : `<a href="#" class="detail-link placeholder">↗ Full document (link TBC)</a>`}
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">Notes & context</div>
+      <div class="detail-text">${ws.notes}</div>
+    </div>
+  `;
+
+  row.addEventListener('click', () => {
+    const isOpen = row.classList.contains('open');
+    // Close all
+    document.querySelectorAll('.row.open').forEach(r => r.classList.remove('open'));
+    document.querySelectorAll('.detail.open').forEach(d => d.classList.remove('open'));
+    if (!isOpen) {
+      row.classList.add('open');
+      detail.classList.add('open');
+    }
+  });
+
+  wrapper.appendChild(row);
+  wrapper.appendChild(detail);
+  container.appendChild(wrapper);
+});
+
+// Stats
+document.getElementById('count-high').textContent = highCount;
+document.getElementById('count-med').textContent = medCount;
+
+
+
+// Filters
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+
+    document.querySelectorAll('.row-wrapper').forEach(w => {
+      let show = true;
+      if (f === 'all') show = true;
+      else if (f === 'HIGH' || f === 'MEDIUM' || f === 'LOW') show = w.dataset.crit === f;
+      else if (f === 'sis') show = w.dataset.sis === 'yes';
+      else if (f === 'motion') show = w.dataset.motion === 'yes';
+      else show = w.dataset.cat === f;
+      w.classList.toggle('hidden', !show);
+    });
+  });
+});
+</script>
+</body>
+</html>
